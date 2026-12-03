@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Ha már be van jelentkezve, egyből a dashboardra küldjük
 if (isset($_SESSION['logged_in']) &&$_SESSION['logged_in'] === true) {
     header('Location: dashboard.php');
     exit;
@@ -9,8 +8,6 @@ if (isset($_SESSION['logged_in']) &&$_SESSION['logged_in'] === true) {
 
 // Bejelentkezés feldolgozása (gombnyomásra)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
-    // Itt a valóságban adatbázisból ellenőriznénk a jelszót, 
-    // de most mindenkit beengedünk, aki rányom a gombra.
     $_SESSION['logged_in'] = true;
     header('Location: dashboard.php');
     exit;
@@ -38,8 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     <div class="container d-flex justify-content-center align-items-center min-vh-100">
         <div class="form-card bg-white p-4 rounded shadow-sm">
             <h2 class="text-center mb-4">Bejelentkezés</h2>
-            
-            <!-- Az űrlap most már POST kérést küld önmagának -->
             <form method="POST" action="">
                 <div class="mb-3">
                     <label for="nameInput" class="form-label text-uppercase small text-muted">Név</label>
@@ -57,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
                     <a href="#" class="small text-decoration-underline text-primary">Elfelejtetted a jelszavad?</a>
                 </div>
                 <div class="d-grid">
-                    <!-- A gomb megkapta a name="login" attribútumot -->
                     <button type="submit" name="login" class="btn btn-dark">Bejelentkezés</button>
                 </div>
             </form>

@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// VÉDELEM: Ha nincs bejelentkezve a felhasználó, irányítsuk vissza az index.php-ra
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     header('Location: index.php');
     exit;
@@ -9,7 +8,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 
 // KIJELENTKEZÉS kezelése
 if (isset($_GET['logout'])) {
-    session_destroy(); // Munkamenet törlése
+    session_destroy(); 
     header('Location: index.php');
     exit;
 }
@@ -19,7 +18,7 @@ if (!isset($_SESSION['history'])) {
     $_SESSION['history'] = [];
 }
 
-// Űrlapok feldolgozása (POST kérések)
+// Űrlapok feldolgozása
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $time = date('Y.m.d. H:i');
     $action = $_POST['action'] ?? '';
@@ -170,7 +169,6 @@ button { background: none; border: 0; padding: 0; }
   </main>
 
   <section class="info-cards d-flex flex-column d-md-grid gap-3 align-items-md-start mt-3 mt-xl-0">
-
     <!-- Tankolás űrlap -->
     <form method="POST" class="glass-card outlined m-0 w-100">
       <div class="d-flex align-items-start gap-3">
@@ -182,7 +180,6 @@ button { background: none; border: 0; padding: 0; }
       </div>
       <div class="mt-3"><input name="fuel" class="field" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Pl. 45.5" required></div>
     </form>
-
     <!-- Óraállás űrlap -->
     <form method="POST" class="glass-card outlined m-0 w-100">
       <div class="d-flex align-items-start gap-3">
@@ -194,7 +191,6 @@ button { background: none; border: 0; padding: 0; }
       </div>
       <div class="mt-3"><input name="odometer" class="field" type="number" min="0" step="1" inputmode="numeric" placeholder="Pl. 84250" required></div>
     </form>
-
     <!-- Kár bejelentő űrlap -->
     <form method="POST" class="damage-card glass-card outlined m-0 w-100">
       <div class="d-flex align-items-start gap-3">
@@ -206,9 +202,7 @@ button { background: none; border: 0; padding: 0; }
       </div>
       <div class="mt-3"><textarea name="damage" class="field field-area" placeholder="Pl. Karc a jobb első ajtón" required></textarea></div>
     </form>
-    
   </section>
 </div>
-
 </body>
 </html>
