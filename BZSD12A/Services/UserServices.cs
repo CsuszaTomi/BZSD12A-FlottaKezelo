@@ -83,41 +83,41 @@ namespace BZSD12A.Services
             }
         }
 
-        public User GetUserById(int id)
-        {
-            try
+            public User GetUserById(int id)
             {
-                MySqlCommand cmd = new MySqlCommand("SELECT * FROM user WHERE Id = @Id");
-                cmd.Parameters.AddWithValue("@Id", id);
-                if (_conn.State != ConnectionState.Open) _conn.Open();
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                try
                 {
-                    while (reader.Read())
+                    MySqlCommand cmd = new MySqlCommand("SELECT * FROM user WHERE Id = @Id",_conn);
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    if (_conn.State != ConnectionState.Open) _conn.Open();
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
-                        User user = new User
+                        while (reader.Read())
                         {
-                            Id = reader.GetInt32("ID"),
-                            Name = reader.GetString("Name"),
-                            Age = reader.GetInt32("Age"),
-                            Role = reader.GetString("Role"),
-                            IdentityCardNumber = reader.GetString("IdentityCardNum"),
-                            Password = reader.GetString("Password")
-                        };
-                        return user;
+                            User user = new User
+                            {
+                                Id = reader.GetInt32("ID"),
+                                Name = reader.GetString("Name"),
+                                Age = reader.GetInt32("Age"),
+                                Role = reader.GetString("Role"),
+                                IdentityCardNumber = reader.GetString("IdentityCardNum"),
+                                Password = reader.GetString("Password")
+                            };
+                            return user;
+                        }
                     }
+                    return null;
                 }
-                return null;
+                catch(Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return null;
+                }
+                finally
+                {
+                    if (_conn.State == ConnectionState.Open) _conn.Close();
+                }
             }
-            catch(Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return null;
-            }
-            finally
-            {
-                if (_conn.State == ConnectionState.Open) _conn.Close();
-            }
-        }
 
         public bool ModifyUser(User modifiedUser)
         {
