@@ -5,6 +5,19 @@ if (!empty($_SESSION['logged_in'])) {
     header('Location: dashboard.php');
     exit;
 }
+function verifyWpfArgon2id(string $password, string $stored): bool
+{
+    $parts = explode(':', $stored);
+    if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        return false;
+    }
+    $salt = rtrim($parts[0], '=');
+    $hash = rtrim($parts[1], '=');
+
+    $phcHash = sprintf('$argon2id$v=19$m=65536,t=3,p=4$%s$%s', $salt, $hash);
+
+    return password_verify($password, $phcHash);
+}
 
 $error = '';
 $username = '';
@@ -32,11 +45,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             $user = $stmt->fetch();
 
             $stored = $user['Password'] ?? '';
-            $ok = $user && (
-                str_starts_with($stored, '$2y$')
-                    ? password_verify($password, $stored)
-                    : hash_equals($stored, $password)
-            );
+            $ok = false;
+
+            if ($user && $stored !== '') {
+                if (str_contains($stored, ':')) {
+                    $ok = verifyWpfArgon2id($password, $stored);
+                } elseif (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2')) {
+                    $ok = password_verify($password, $stored);
+                } else {
+                    $ok = hash_equals($stored, $password);
+                }
+            }
 
             if ($ok) {
                 session_regenerate_id(true);
